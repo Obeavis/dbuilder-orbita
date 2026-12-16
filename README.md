@@ -2,7 +2,7 @@
 
 Um Gateway único para modelos de IA, com governança por cliente, e dois assistentes construídos sobre ele: Office e Dev.
 
-**Situação atual:** as regras de roteamento, custo, orçamento e mascaramento estão prontas e testadas. O banco já existe, com isolamento entre clientes por RLS. Falta ligar tudo à API, que só responde em `/health`.
+**Situação atual:** as regras de roteamento, custo, orçamento e mascaramento estão prontas e testadas. O Gateway funciona de ponta a ponta (autenticação, roteamento, orçamento, mascaramento e auditoria) com dois modelos simulados. Faltam os evals e os protótipos do Office e do Dev.
 
 - [Especificação](docs/spec.md)
 
@@ -52,7 +52,18 @@ O CI roda essas verificações em todo PR e na `main`, além de subir o projeto 
 | `orbita-demo-diego` | Diego | Globex, Operations | admin |
 | `orbita-demo-revogada` | Bruno | chave revogada, deve ser recusada | |
 
-São chaves de demonstração. A API ainda não as usa.
+São chaves de demonstração.
+
+## Usando a API
+
+```powershell
+$ana = @{ Authorization = "Bearer orbita-demo-ana" }
+$pedido = @{ task = "meeting_actions"; input = "Ana vai enviar o relatório até 18/12/2026." } | ConvertTo-Json
+
+Invoke-RestMethod http://localhost:3333/v1/completions -Method Post -Headers $ana -ContentType "application/json; charset=utf-8" -Body $pedido
+Invoke-RestMethod http://localhost:3333/v1/budget -Headers $ana
+Invoke-RestMethod "http://localhost:3333/v1/audit?limit=5" -Headers $ana
+```
 
 ## Arquitetura planejada
 
