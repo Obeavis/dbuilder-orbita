@@ -39,6 +39,7 @@ services:
     environment:
       HOST: 0.0.0.0
       PORT: 3333
+      DATABASE_URL: postgresql://orbita_app:${APP_DB_PASSWORD:-orbita_app}@db:5432/${POSTGRES_DB:-orbita}
     ports:
       - "127.0.0.1:${GATEWAY_PORT:-3333}:3333"
     healthcheck:

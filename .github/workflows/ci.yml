@@ -47,5 +47,11 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker compose up -d --build --wait
       - run: curl --fail --silent --show-error http://localhost:3333/health
+      # Um pedido de verdade, para provar que a imagem final chega ao banco.
+      - run: >-
+          curl --fail --silent --show-error http://localhost:3333/v1/completions
+          -H 'Authorization: Bearer orbita-demo-ana'
+          -H 'Content-Type: application/json'
+          -d '{"task":"chat","input":"ci"}'
       - if: failure()
         run: docker compose logs
