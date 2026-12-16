@@ -2,7 +2,7 @@
 
 Um Gateway único para modelos de IA, com governança por cliente, e dois assistentes construídos sobre ele: Office e Dev.
 
-**Situação atual:** as regras de roteamento, custo, orçamento e mascaramento estão prontas e testadas. O Gateway funciona de ponta a ponta (autenticação, roteamento, orçamento, mascaramento e auditoria) com dois modelos simulados. Os evals cobrem roteamento, dados sensíveis e o formato de saída. Faltam os protótipos do Office e do Dev.
+**Situação atual:** as regras de roteamento, custo, orçamento e mascaramento estão prontas e testadas. O Gateway funciona de ponta a ponta (autenticação, roteamento, orçamento, mascaramento e auditoria) com dois modelos simulados. Os evals cobrem roteamento, dados sensíveis e o formato de saída. O protótipo do Dev revisa o que está no stage antes do commit. Falta o do Office.
 
 - [Especificação](docs/spec.md)
 
@@ -44,6 +44,18 @@ O `pnpm dev` usa a porta 3333. Se o container do Gateway estiver no ar, pare ant
 O CI roda essas verificações em todo PR e na `main`, além de subir o projeto com o Docker Compose.
 
 Os evals têm casos obrigatórios (roteamento e dados sensíveis) e de qualidade (Office e Dev), que recebem uma nota. Alguns são difíceis de propósito, e o simulador erra neles.
+
+## Órbita Dev
+
+Revisa o que está no stage antes do commit ([o fluxo](docs/fluxo-dev.md)). Com o Gateway no ar:
+
+```powershell
+$env:ORBITA_API_KEY = "orbita-demo-ana"
+git add <arquivos>
+pnpm review
+```
+
+Para usar em outro repositório, gere o arquivo com `pnpm build` e rode `node <caminho>\apps\dev-cli\dist\orbita-review.js` dentro dele.
 
 ## Dados de exemplo
 
