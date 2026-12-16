@@ -4,18 +4,24 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "esbuild src/server.ts --bundle --platform=node --target=node24 --format=esm --packages=external --outfile=dist/server.js",
+    "generate": "prisma generate",
+    "db:setup": "prisma generate && prisma migrate deploy && tsx src/db/setup.ts",
+    "build": "prisma generate && esbuild src/server.ts --bundle --platform=node --target=node24 --format=esm --packages=external --outfile=dist/server.js",
     "start": "node dist/server.js",
-    "typecheck": "tsc",
+    "typecheck": "prisma generate && tsc",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "prisma generate && vitest run",
+    "test:integration": "prisma generate && vitest run --config vitest.integration.config.mts"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "~7.10.1",
+    "@prisma/client": "~7.10.1",
     "fastify": "^5.12.9"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
     "esbuild": "^0.28.2",
+    "prisma": "~7.10.1",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "vite": "^8.4.3",
