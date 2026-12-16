@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Base neutra, com as cores da DB Server nos destaques. */
+@theme {
+  --color-navy: #221f4f;
+  --color-ink-soft: #4d4b6f;
+  --color-pink: #e6086b;
+  --color-pink-dark: #c5065c;
+  --color-pink-bright: #f70773;
+  --color-lilac: #ecebfb;
+  --color-violet: #4b25b0;
+  --color-safe: #14532d;
+  --color-safe-bg: #e3f5e8;
+  --color-canvas: #f5f5f8;
+  --color-line: #e4e4ea;
+}
+
+@theme inline {
+  --font-sans: var(--font-dm-sans), sans-serif;
+  --font-display: var(--font-outfit), sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-pink);
+  outline-offset: 3px;
+}

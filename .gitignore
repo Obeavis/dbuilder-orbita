@@ -3,6 +3,11 @@ dist
 coverage
 generated
 *.tsbuildinfo
+.next
+cypress/screenshots
+cypress/videos
+cypress/downloads
+next-env.d.ts
 
 .env*
 !.env.example
