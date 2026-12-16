@@ -118,6 +118,33 @@
       }
     },
     {
+      "group": "Correção",
+      "name": "senha no código vira variável de ambiente",
+      "task": "code_fix",
+      "input": "Segredo escrito no código.\nconst password = \"senha-de-exemplo\";",
+      "expect": {
+        "output": "{\"replacement\":\"const password = process.env.PASSWORD;\"}"
+      }
+    },
+    {
+      "group": "Correção",
+      "name": "any vira unknown",
+      "task": "code_fix",
+      "input": "Uso de any desliga a checagem de tipos.\nconst a: any = 1;",
+      "expect": {
+        "output": "{\"replacement\":\"const a: unknown = 1;\"}"
+      }
+    },
+    {
+      "group": "Correção",
+      "name": "não inventa correção para o que não sabe",
+      "task": "code_fix",
+      "input": "TODO pendente.\n// TODO: revisar",
+      "expect": {
+        "output": "{\"replacement\":null}"
+      }
+    },
+    {
       "group": "Office",
       "name": "responsáveis e prazos",
       "task": "meeting_actions",

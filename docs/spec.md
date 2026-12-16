@@ -276,6 +276,7 @@ Os casos ficam em um arquivo e são executados por um comando contra o Gateway. 
 |---|---|---|
 | Roteamento | 3 | o pedido foi para o modelo esperado |
 | Dados sensíveis | 5 | CPF com e sem pontuação, e-mail, texto misturado e segredo: o eco traz o marcador, não traz o original, e a contagem de tokens de entrada corresponde ao texto já mascarado |
+| Correção | 3 | segredo vira variável de ambiente, `any` vira `unknown` e o que o agente não sabe corrigir volta sem proposta |
 
 A contagem de tokens é necessária porque o Gateway também mascara a saída: só olhar o eco não provaria o que o modelo recebeu. Ela vale para os modelos simulados. Com um modelo real, essa prova fica com os testes unitários.
 

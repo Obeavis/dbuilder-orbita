@@ -34,8 +34,8 @@ const scores = async (provider?: ModelProvider) =>
   Object.fromEntries((await run(provider)).quality.map((q) => [q.group, q]));
 
 describe("evals", () => {
-  it("has the eighteen cases of the specification and approves the simulator", async () => {
-    expect(loadEvals().cases).toHaveLength(18);
+  it("has the twenty-one cases of the specification and approves the simulator", async () => {
+    expect(loadEvals().cases).toHaveLength(21);
     expect((await run()).passed).toBe(true);
   });
 
