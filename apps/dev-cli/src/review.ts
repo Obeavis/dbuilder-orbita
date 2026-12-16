@@ -37,7 +37,69 @@ export function formatMoney(value: number, currency: string, maximumFractionDigi
 }
 
 // O texto vem do modelo e do diff: tirar caracteres de controle evita que mexam no terminal.
-const clean = (text: string) => text.replace(/\p{Cc}/gu, "");
+export const clean = (text: string) => text.replace(/\p{Cc}/gu, "");
+
+export const MISSING_KEY = "Defina a variável ORBITA_API_KEY com a sua chave.";
+const UNEXPECTED = "A resposta do Gateway veio em um formato inesperado.";
+
+export type Gateway = { url: string; apiKey: string; send: typeof fetch };
+export type Answer = z.infer<typeof responseSchema>;
+export type Finding = z.infer<typeof findingsSchema>["findings"][number];
+
+// Erros voltam como texto pronto para mostrar, sem nunca citar o que foi enviado.
+export async function ask(
+  { url, apiKey, send }: Gateway,
+  task: "code_review" | "code_fix",
+  input: string,
+  maxOutputTokens: number,
+): Promise<{ answer: Answer } | { failure: string }> {
+  let status: number;
+  let body: unknown;
+  try {
+    const response = await send(`${url}/v1/completions`, {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${apiKey}`,
+        "content-type": "application/json",
+        "idempotency-key": randomUUID(),
+      },
+      body: JSON.stringify({ task, input, maxOutputTokens }),
+      signal: AbortSignal.timeout(90_000),
+    });
+    status = response.status;
+    body = await response.json();
+  } catch {
+    return { failure: `Não foi possível falar com o Gateway em ${url}.` };
+  }
+
+  if (status !== 200) {
+    const failure = errorSchema.safeParse(body);
+    return { failure: failure.success ? clean(failure.data.error.message) : `O Gateway respondeu HTTP ${status}.` };
+  }
+  const answer = responseSchema.safeParse(body);
+  return answer.success ? { answer: answer.data } : { failure: UNEXPECTED };
+}
+
+export function parseOutput<T>(schema: z.ZodType<T>, output: string): T | null {
+  try {
+    return schema.parse(JSON.parse(output));
+  } catch {
+    return null;
+  }
+}
+
+export async function reviewDiff(gateway: Gateway, diff: string) {
+  if (diff.length > MAX_INPUT) return { failure: "O diff passa de 50.000 caracteres. Faça um commit menor." };
+
+  const result = await ask(gateway, "code_review", diff, 1000);
+  if ("failure" in result) return result;
+  const parsed = parseOutput(findingsSchema, result.answer.output);
+  return parsed ? { answer: result.answer, findings: parsed.findings } : { failure: UNEXPECTED };
+}
+
+export function describeFinding({ file, line, severity, message }: Finding): string {
+  return `${SEVERITY[severity]}  ${clean(file)}:${line}  ${clean(message)}`;
+}
 
 export async function review({ diff, url, apiKey, write, send = fetch }: ReviewOptions): Promise<number> {
   const stop = (message: string) => {
@@ -49,48 +111,14 @@ export async function review({ diff, url, apiKey, write, send = fetch }: ReviewO
     write("Nada no stage. Use git add antes de revisar.");
     return EXIT.ok;
   }
-  if (!apiKey) return stop("Defina a variável ORBITA_API_KEY com a sua chave.");
-  if (diff.length > MAX_INPUT) {
-    return stop("O diff passa de 50.000 caracteres. Faça um commit menor.");
-  }
+  if (!apiKey) return stop(MISSING_KEY);
 
-  let status: number;
-  let body: unknown;
-  try {
-    const response = await send(`${url}/v1/completions`, {
-      method: "POST",
-      headers: {
-        authorization: `Bearer ${apiKey}`,
-        "content-type": "application/json",
-        "idempotency-key": randomUUID(),
-      },
-      body: JSON.stringify({ task: "code_review", input: diff, maxOutputTokens: 1000 }),
-      signal: AbortSignal.timeout(90_000),
-    });
-    status = response.status;
-    body = await response.json();
-  } catch {
-    return stop(`Não foi possível falar com o Gateway em ${url}.`);
-  }
-
-  if (status !== 200) {
-    const failure = errorSchema.safeParse(body);
-    return stop(failure.success ? clean(failure.data.error.message) : `O Gateway respondeu HTTP ${status}.`);
-  }
-
-  let answer: z.infer<typeof responseSchema>;
-  let findings: z.infer<typeof findingsSchema>["findings"];
-  try {
-    answer = responseSchema.parse(body);
-    findings = findingsSchema.parse(JSON.parse(answer.output)).findings;
-  } catch {
-    return stop("A resposta do Gateway veio em um formato inesperado.");
-  }
+  const result = await reviewDiff({ url, apiKey, send }, diff);
+  if ("failure" in result) return stop(result.failure);
+  const { answer, findings } = result;
 
   if (findings.length === 0) write("Nenhum problema encontrado.");
-  for (const { file, line, severity, message } of findings) {
-    write(`${SEVERITY[severity]}  ${clean(file)}:${line}  ${clean(message)}`);
-  }
+  for (const finding of findings) write(describeFinding(finding));
 
   const { model, currency, cost, budget, redactions } = answer;
   const hidden = redactions.cpf + redactions.email + redactions.secret;
