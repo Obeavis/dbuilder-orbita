@@ -42,6 +42,13 @@ describe("maskSensitiveData", () => {
     ['const password = "hunter2";', 'const password = "[SECRET]";'],
     ['{ "apiKey": "abc123" }', '{ "apiKey": "[SECRET]" }'],
     ["secretKey: 'abc'", "secretKey: '[SECRET]'"],
+    ['const pwd = "abc";', 'const pwd = "[SECRET]";'],
+    ['dbPwd: "abc"', 'dbPwd: "[SECRET]"'],
+    ["passphrase = 'abc'", "passphrase = '[SECRET]'"],
+    ["+DB_PWD=hunter2", "+DB_PWD=[SECRET]"],
+    ['credential = "abc"', 'credential = "[SECRET]"'],
+    ['dbCredentials: "user:abc"', 'dbCredentials: "[SECRET]"'],
+    ["AWS_CREDENTIALS=abc123", "AWS_CREDENTIALS=[SECRET]"],
     ["+DB_PASSWORD=hunter2", "+DB_PASSWORD=[SECRET]"],
     ['AWS_SECRET_ACCESS_KEY="abc"', 'AWS_SECRET_ACCESS_KEY="[SECRET]"'],
     ['"aws_secret_access_key": "abc"', '"aws_secret_access_key": "[SECRET]"'],
@@ -57,6 +64,12 @@ describe("maskSensitiveData", () => {
 
     expect(result.text).toBe('token = "Bearer [SECRET]"');
     expect(result.redactions.secret).toBe(1);
+  });
+
+  it.each(["include", "omit", "same-origin"])("keeps the fetch option credentials: %s", (mode) => {
+    const input = `fetch(url, { credentials: "${mode}" })`;
+
+    expect(maskSensitiveData(input).text).toBe(input);
   });
 
   it("does not mask code that only mentions a token", () => {

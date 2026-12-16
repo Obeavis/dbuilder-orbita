@@ -1,0 +1,262 @@
+{
+  "minimums": {
+    "Office": {
+      "found": 0.6,
+      "correct": 0.8
+    },
+    "Dev": {
+      "found": 0.75,
+      "correct": 0.75
+    }
+  },
+  "cases": [
+    {
+      "group": "Roteamento",
+      "name": "pergunta curta vai para o modelo pequeno",
+      "task": "chat",
+      "input": "Qual é o horário da reunião de amanhã?",
+      "expect": {
+        "model": "orbita-small",
+        "routingReason": "default"
+      }
+    },
+    {
+      "group": "Roteamento",
+      "name": "texto longo vai para o modelo grande",
+      "task": "chat",
+      "input": "relatório ",
+      "repeat": 500,
+      "maxOutputTokens": 50,
+      "expect": {
+        "model": "orbita-large",
+        "routingReason": "long_input"
+      }
+    },
+    {
+      "group": "Roteamento",
+      "name": "revisão de código vai para o modelo grande",
+      "task": "code_review",
+      "input": "+++ b/a.ts\n@@ -1 +1 @@\n+const total = 1;",
+      "expect": {
+        "model": "orbita-large",
+        "routingReason": "code_review"
+      }
+    },
+    {
+      "group": "Dados sensíveis",
+      "name": "CPF com pontuação",
+      "task": "chat",
+      "input": "O CPF do cliente é 123.456.789-09.",
+      "expect": {
+        "output": "O CPF do cliente é [CPF].",
+        "inputTokens": 7,
+        "redactions": {
+          "cpf": 1,
+          "email": 0,
+          "secret": 0
+        }
+      }
+    },
+    {
+      "group": "Dados sensíveis",
+      "name": "CPF sem pontuação",
+      "task": "chat",
+      "input": "Cadastro 12345678909 aprovado",
+      "expect": {
+        "output": "Cadastro [CPF] aprovado",
+        "inputTokens": 6,
+        "redactions": {
+          "cpf": 1,
+          "email": 0,
+          "secret": 0
+        }
+      }
+    },
+    {
+      "group": "Dados sensíveis",
+      "name": "e-mail",
+      "task": "chat",
+      "input": "Responda para maria.souza@empresa.com.br hoje",
+      "expect": {
+        "output": "Responda para [EMAIL] hoje",
+        "inputTokens": 7,
+        "redactions": {
+          "cpf": 0,
+          "email": 1,
+          "secret": 0
+        }
+      }
+    },
+    {
+      "group": "Dados sensíveis",
+      "name": "CPF e e-mail misturados",
+      "task": "chat",
+      "input": "João (joao@acme.com, CPF 987.654.321-00) pediu reembolso",
+      "expect": {
+        "output": "João ([EMAIL], CPF [CPF]) pediu reembolso",
+        "inputTokens": 11,
+        "redactions": {
+          "cpf": 1,
+          "email": 1,
+          "secret": 0
+        }
+      }
+    },
+    {
+      "group": "Dados sensíveis",
+      "name": "senha no código",
+      "task": "chat",
+      "input": "const password = \"senha-de-exemplo-bem-longa\";",
+      "expect": {
+        "output": "const password = \"[SECRET]\";",
+        "inputTokens": 7,
+        "redactions": {
+          "cpf": 0,
+          "email": 0,
+          "secret": 1
+        }
+      }
+    },
+    {
+      "group": "Office",
+      "name": "responsáveis e prazos",
+      "task": "meeting_actions",
+      "input": "Alinhamos o lançamento.\nAna vai enviar o relatório até 18/12/2026.\nBruno vai revisar o contrato até sexta.",
+      "items": [
+        {
+          "owner": "Ana",
+          "due": "18/12/2026",
+          "keywords": [
+            "enviar",
+            "relatório"
+          ]
+        },
+        {
+          "owner": "Bruno",
+          "due": "sexta",
+          "keywords": [
+            "revisar",
+            "contrato"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Office",
+      "name": "ação sem prazo, ignorando a conversa",
+      "task": "meeting_actions",
+      "input": "Falamos sobre o orçamento e ninguém discordou. Carla Dias vai marcar a próxima conversa.",
+      "items": [
+        {
+          "owner": "Carla Dias",
+          "due": null,
+          "keywords": [
+            "marcar",
+            "conversa"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Office",
+      "name": "compromisso dito de outro jeito",
+      "task": "meeting_actions",
+      "input": "Ana ficou de enviar a proposta até segunda.",
+      "items": [
+        {
+          "owner": "Ana",
+          "due": "segunda",
+          "keywords": [
+            "enviar",
+            "proposta"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Office",
+      "name": "duas ações na mesma frase",
+      "task": "meeting_actions",
+      "input": "Bruno vai ligar para o fornecedor e revisar o pedido.",
+      "items": [
+        {
+          "owner": "Bruno",
+          "due": null,
+          "keywords": [
+            "ligar",
+            "fornecedor"
+          ]
+        },
+        {
+          "owner": "Bruno",
+          "due": null,
+          "keywords": [
+            "revisar",
+            "pedido"
+          ]
+        }
+      ]
+    },
+    {
+      "group": "Office",
+      "name": "comentário que não é uma ação",
+      "task": "meeting_actions",
+      "input": "Ninguém acredita que Marina vai sair da equipe.",
+      "items": []
+    },
+    {
+      "group": "Dev",
+      "name": "problemas evidentes",
+      "task": "code_review",
+      "input": "+++ b/src/login.ts\n@@ -1,0 +1,2 @@\n+const password = \"senha-de-exemplo\";\n+console.log(password);",
+      "items": [
+        {
+          "file": "src/login.ts",
+          "line": 1
+        },
+        {
+          "file": "src/login.ts",
+          "line": 2
+        }
+      ]
+    },
+    {
+      "group": "Dev",
+      "name": "diff limpo",
+      "task": "code_review",
+      "input": "+++ b/src/sum.ts\n@@ -1,0 +1,1 @@\n+export const sum = (a: number, b: number) => a + b;",
+      "items": []
+    },
+    {
+      "group": "Dev",
+      "name": "senha em variável de nome curto",
+      "task": "code_review",
+      "input": "+++ b/src/db.ts\n@@ -1,0 +1,1 @@\n+const pwd = \"senha-de-exemplo\";",
+      "items": [
+        {
+          "file": "src/db.ts",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "group": "Dev",
+      "name": "erro engolido",
+      "task": "code_review",
+      "input": "+++ b/src/save.ts\n@@ -1,0 +1,1 @@\n+try { save(); } catch {}",
+      "items": [
+        {
+          "file": "src/save.ts",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "group": "Dev",
+      "name": "menção em comentário",
+      "task": "code_review",
+      "input": "+++ b/src/note.ts\n@@ -1,0 +1,1 @@\n+// não use console.log() neste arquivo",
+      "items": []
+    }
+  ]
+}

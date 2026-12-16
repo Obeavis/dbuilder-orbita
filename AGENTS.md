@@ -8,6 +8,7 @@ Gateway de modelos de IA com governança por cliente. A especificação em `docs
 - `pnpm typecheck`, `pnpm lint`, `pnpm test:run`, `pnpm build`: rodar os quatro antes de concluir
 - `pnpm db:setup`: aplica migrações e dados de exemplo (precisa do Postgres no ar)
 - `pnpm test:integration`: testes no Postgres, quando mexer em repositório ou migração
+- `pnpm evals`: avaliação contra o Gateway no ar, quando mexer em roteamento, mascaramento ou modelos
 - `docker compose up -d --build`: sobe Postgres e Gateway
 
 ## Regras
