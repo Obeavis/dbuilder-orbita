@@ -55,6 +55,8 @@ git add <arquivos>
 pnpm review
 ```
 
+Com `pnpm review --fix`, um agente propõe a correção de cada achado e só aplica depois de um "s".
+
 Para usar em outro repositório, gere o arquivo com `pnpm build` e rode `node <caminho>\apps\dev-cli\dist\orbita-review.js` dentro dele.
 
 ## Dados de exemplo

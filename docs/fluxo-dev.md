@@ -25,7 +25,7 @@ flowchart TD
 - Ignora arquivos de lock, que são grandes e não são escritos à mão.
 - A chave de API vem da variável `ORBITA_API_KEY` e o endereço, de `ORBITA_URL` (padrão `http://127.0.0.1:3333`).
 - O diff sai da máquina em direção ao Gateway, e é o Gateway que mascara antes de chegar ao modelo.
-- A CLI nunca imprime o diff, só os achados.
+- A revisão nunca imprime o diff, só os achados. O agente mostra apenas a linha que propõe trocar.
 
 | Código de saída | Significado |
 |---|---|
@@ -48,21 +48,26 @@ node /caminho/para/orbita-review.js
 flowchart TD
   A[Revisa o stage] --> B{Há achados?}
   B -- não --> F[Termina e informa chamadas e custo]
-  B -- sim --> C[Pede uma correção ao Gateway para cada achado]
+  B -- sim --> L{É a terceira revisão?}
+  L -- sim --> M[Lista o que restou] --> F
+  L -- não --> C[Pede a correção do próximo achado]
   C --> D{A pessoa aprova?}
-  D -- sim --> E[Aplica e coloca o arquivo no stage]
-  D -- não --> C
-  E --> G{Já foram três revisões?}
-  G -- não --> A
-  G -- sim --> F
+  D -- sim --> E[Confere o arquivo de novo, aplica e coloca no stage]
+  D -- não --> N{Há outro achado?}
+  E --> N
+  N -- sim --> C
+  N -- não --> G{Alguma correção foi aplicada?}
+  G -- sim --> A
+  G -- não --> F
 ```
 
 O que limita o agente:
 
 - Só muda uma linha por vez, e só depois de um "s". A resposta padrão é não.
-- Só toca em arquivos que estão no stage e sem mudanças fora dele, para nunca misturar o trabalho em andamento da pessoa.
+- Só toca em arquivos em UTF-8, que estão no stage e sem mudanças fora dele. Ele confere isso de novo na hora de gravar, caso a pessoa tenha editado o arquivo enquanto decidia.
 - Recusa uma correção que tenha marcador de dado mascarado (como `[EMAIL]`) ou mais de uma linha.
-- Faz no máximo três revisões. Cada chamada passa por orçamento e auditoria no Gateway.
+- Não mostra na tela a linha que tem um achado grave.
+- Faz no máximo três revisões e dez correções por execução. Cada chamada passa por orçamento e auditoria no Gateway.
 
 Com o modelo simulado, ele só sabe corrigir senha fixa, `console.log` e `any`. O que a v1 demonstra é o controle em volta do agente, não a inteligência dele.
 

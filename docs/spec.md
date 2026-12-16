@@ -264,7 +264,7 @@ Os dois usam apenas a API do Gateway. O detalhe de cada fluxo é escrito antes d
 | R21 | o Gateway recusa ou não responde | roda a revisão | explica em português, sem imprimir o diff, e sai com código 2 | U |
 | R22 | uma correção proposta | a pessoa não responde "s" | o arquivo não muda | U |
 | R23 | um arquivo fora do stage ou com mudanças fora dele | o agente vai corrigir | o arquivo não é tocado | U |
-| R24 | problemas que o agente não resolve | roda `--fix` | para em no máximo três revisões e informa chamadas e custo total | U |
+| R24 | problemas que o agente não resolve | roda `--fix` | para em no máximo três revisões e dez correções, e informa chamadas e custo total | U |
 
 ## 12. Evals
 
