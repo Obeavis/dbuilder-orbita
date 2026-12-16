@@ -106,7 +106,8 @@ O erro (402 ou 502) só é devolvido depois que a transação é confirmada. Se 
 Quem chama pode enviar um cabeçalho `Idempotency-Key`. Office e CLI enviam sempre. A chave fica na reserva e é única por cliente e usuário.
 
 - Se a chave já existe em um pedido em andamento ou concluído, respondemos 409 com o `requestId` original, sem chamar o modelo e sem cobrar. Não devolvemos a resposta antiga porque não guardamos o texto.
-- Se o pedido anterior falhou ou expirou, a mesma chave pode ser usada de novo.
+- Se o pedido anterior falhou ou expirou, a mesma chave pode ser usada de novo. Nesse caso atualizamos a mesma reserva, em vez de criar outra, para a chave continuar única no banco.
+- A busca pela chave acontece depois da trava do orçamento. Assim, dois pedidos iguais e simultâneos são atendidos um de cada vez.
 - Sem o cabeçalho, cada chamada é um pedido novo.
 
 ### Outros casos

@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "test": "pnpm -r --parallel test",
     "test:run": "pnpm -r test:run",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "db:setup": "pnpm -r db:setup",
+    "test:integration": "pnpm -r test:integration"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

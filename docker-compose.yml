@@ -15,7 +15,23 @@ services:
       timeout: 3s
       retries: 10
 
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/gateway/Dockerfile
+      target: build
+    command: pnpm --filter @orbita/gateway db:setup
+    environment:
+      ADMIN_DATABASE_URL: postgresql://${POSTGRES_USER:-orbita}:${POSTGRES_PASSWORD:-orbita}@db:5432/${POSTGRES_DB:-orbita}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-orbita_app}
+    depends_on:
+      db:
+        condition: service_healthy
+
   gateway:
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     build:
       context: .
       dockerfile: apps/gateway/Dockerfile

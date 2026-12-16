@@ -2,7 +2,7 @@
 
 Um Gateway único para modelos de IA, com governança por cliente, e dois assistentes construídos sobre ele: Office e Dev.
 
-**Situação atual:** as regras de roteamento, custo, orçamento e mascaramento estão prontas e testadas. Elas ainda não estão ligadas à API, que só responde em `/health`.
+**Situação atual:** as regras de roteamento, custo, orçamento e mascaramento estão prontas e testadas. O banco já existe, com isolamento entre clientes por RLS. Falta ligar tudo à API, que só responde em `/health`.
 
 - [Especificação](docs/spec.md)
 
@@ -15,7 +15,7 @@ docker compose up -d --build
 curl.exe http://localhost:3333/health
 ```
 
-Para desligar: `docker compose down`.
+Para desligar: `docker compose down`. Para recomeçar com o banco zerado: `docker compose down -v`.
 
 ## Desenvolvimento
 
@@ -25,6 +25,7 @@ Para desligar: `docker compose down`.
 corepack enable
 pnpm install
 docker compose up -d db
+pnpm db:setup
 pnpm dev
 ```
 
@@ -36,6 +37,20 @@ O `pnpm dev` usa a porta 3333. Se o container do Gateway estiver no ar, pare ant
 | `pnpm lint` | roda o ESLint |
 | `pnpm test:run` | roda os testes |
 | `pnpm build` | gera o JavaScript |
+| `pnpm db:setup` | aplica as migrações e cria os dados de exemplo |
+| `pnpm test:integration` | testa no Postgres, em um banco separado (`orbita_test`) |
+
+## Dados de exemplo
+
+| Chave de API | Usuário | Cliente e equipe | Papel |
+|---|---|---|---|
+| `orbita-demo-ana` | Ana | Acme, Engineering | admin |
+| `orbita-demo-bruno` | Bruno | Acme, Engineering | member |
+| `orbita-demo-carla` | Carla | Acme, Marketing (quase no limite) | member |
+| `orbita-demo-diego` | Diego | Globex, Operations | admin |
+| `orbita-demo-revogada` | Bruno | chave revogada, deve ser recusada | |
+
+São chaves de demonstração. A API ainda não as usa.
 
 ## Arquitetura planejada
 

@@ -1,0 +1,118 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  member
+  admin
+}
+
+enum ReservationStatus {
+  PENDING
+  COMPLETED
+  RELEASED
+}
+
+enum AuditEventType {
+  requested
+  completed
+  failed
+  blocked
+}
+
+model Tenant {
+  id    String @id
+  name  String
+  teams Team[]
+
+  @@map("tenants")
+}
+
+model Team {
+  id           String   @id
+  tenantId     String   @map("tenant_id")
+  name         String
+  monthlyLimit BigInt   @map("monthly_limit")
+  tenant       Tenant   @relation(fields: [tenantId], references: [id])
+  users        User[]
+  budgets      Budget[]
+
+  @@map("teams")
+}
+
+model User {
+  id       String   @id
+  tenantId String   @map("tenant_id")
+  teamId   String   @map("team_id")
+  name     String
+  role     Role
+  team     Team     @relation(fields: [teamId], references: [id])
+  apiKeys  ApiKey[]
+
+  @@map("users")
+}
+
+model ApiKey {
+  hash      String    @id
+  tenantId  String    @map("tenant_id")
+  userId    String    @map("user_id")
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@map("api_keys")
+}
+
+model Budget {
+  tenantId String @map("tenant_id")
+  teamId   String @map("team_id")
+  period   String
+  spent    BigInt @default(0)
+  team     Team   @relation(fields: [teamId], references: [id])
+
+  @@id([teamId, period])
+  @@map("budgets")
+}
+
+model Reservation {
+  id             String            @id
+  requestId      String            @unique @map("request_id")
+  tenantId       String            @map("tenant_id")
+  teamId         String            @map("team_id")
+  userId         String            @map("user_id")
+  period         String
+  idempotencyKey String?           @map("idempotency_key")
+  status         ReservationStatus
+  amount         BigInt
+  expiresAt      DateTime          @map("expires_at") @db.Timestamptz
+
+  @@unique([tenantId, userId, idempotencyKey])
+  @@index([teamId, period, status])
+  @@map("reservations")
+}
+
+model AuditEvent {
+  sequence      BigInt         @id @default(autoincrement())
+  requestId     String         @map("request_id")
+  createdAt     DateTime       @map("created_at") @db.Timestamptz
+  tenantId      String         @map("tenant_id")
+  teamId        String         @map("team_id")
+  userId        String         @map("user_id")
+  event         AuditEventType
+  task          String
+  model         String
+  routingReason String         @map("routing_reason")
+  inputTokens   Int            @map("input_tokens")
+  outputTokens  Int            @map("output_tokens")
+  cost          BigInt
+  currency      String
+  redactions    Int
+
+  @@index([tenantId, sequence])
+  @@map("audit_events")
+}
