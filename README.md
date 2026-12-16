@@ -4,7 +4,15 @@ Um Gateway único para modelos de IA, com governança por cliente, e dois assist
 
 **Situação atual:** as regras de roteamento, custo, orçamento e mascaramento estão prontas e testadas. O Gateway funciona de ponta a ponta (autenticação, roteamento, orçamento, mascaramento e auditoria) com dois modelos simulados. Os evals cobrem roteamento, dados sensíveis e o formato de saída. O protótipo do Dev revisa o que está no stage antes do commit. O do Office transforma anotações de reunião em uma lista de ações.
 
-- [Especificação](docs/spec.md)
+| Entrega do desafio | Onde está |
+|---|---|
+| 1. Especificação | [docs/spec.md](docs/spec.md) |
+| 2. Código, testes e avaliação | [apps/](apps) e [apps/gateway/evals](apps/gateway/evals) |
+| 3. Fluxos e protótipos | [Office](docs/fluxo-office.md) e [Dev](docs/fluxo-dev.md) |
+| 4. Arquitetura | [docs/arquitetura.md](docs/arquitetura.md) |
+| 5. Roadmap | [docs/roadmap.md](docs/roadmap.md) |
+| 6. Registro de uso de IA | [docs/uso-de-ia.md](docs/uso-de-ia.md) |
+| 7. Como rodar | [abaixo](#como-rodar) |
 
 ## Como rodar
 
@@ -103,16 +111,18 @@ Invoke-RestMethod http://localhost:3333/v1/budget -Headers $ana
 Invoke-RestMethod "http://localhost:3333/v1/audit?limit=5" -Headers $ana
 ```
 
-## Arquitetura planejada
+## Arquitetura
 
 ```mermaid
 flowchart LR
-  office[Office, aplicação web] --> gateway
-  cli[Dev, linha de comando] --> gateway
-  gateway[API do Gateway] --> db[(Postgres)]
-  gateway --> small[Modelo pequeno, simulado]
-  gateway --> large[Modelo grande, simulado]
+  navegador[Navegador] --> office["Office (servidor Next)"]
+  cli["Dev (linha de comando)"] --> gateway[Gateway]
+  office --> gateway
+  gateway --> db[("Postgres")]
+  gateway --> modelos["Modelos simulados"]
 ```
+
+O desenho completo, as decisões e o plano para crescer estão em [docs/arquitetura.md](docs/arquitetura.md).
 
 ## Limitações para produção
 

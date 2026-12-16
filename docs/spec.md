@@ -309,6 +309,8 @@ O mesmo conjunto serve para comparar modelos reais quando eles entrarem. Avaliar
 | Docker Compose | instalação manual | Um comando sobe tudo. |
 | Construir o Gateway | usar um pronto, como o LiteLLM | O desafio pede, e a governança é o diferencial do produto. Antes de vender, vale reavaliar a parte que fala com os provedores. |
 
+O desenho completo está em [arquitetura.md](arquitetura.md).
+
 A organização do repositório:
 
 ```
