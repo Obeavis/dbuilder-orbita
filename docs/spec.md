@@ -232,7 +232,7 @@ A saída é sempre a mesma para a mesma entrada e respeita o limite de tokens. O
 | Office (web) | Colar as notas de uma reunião e receber as ações, com responsável e prazo. | Toda área tem reunião, o resultado aparece na hora e as notas costumam ter dados pessoais, o que coloca o mascaramento à prova. |
 | Dev (linha de comando) | Revisar o `git diff --staged` antes do commit. | Acontece todo dia, entra no fluxo que a pessoa já usa e justifica o modelo mais capaz. |
 
-Os dois usam apenas a API do Gateway. O detalhe de cada fluxo será escrito antes do código dele.
+Os dois usam apenas a API do Gateway. O detalhe de cada fluxo é escrito antes do código dele: [Dev](fluxo-dev.md).
 
 ## 11. Requisitos e como provamos
 
@@ -258,6 +258,9 @@ Os dois usam apenas a API do Gateway. O detalhe de cada fluxo será escrito ante
 | R16 | um dado sensível na entrada ou na saída do modelo | a API responde, mesmo com erro | o dado original não aparece na resposta nem nos logs | U |
 | R17 | uma `Idempotency-Key` já usada com sucesso | o pedido se repete | 409, sem chamar o modelo nem cobrar | U |
 | R18 | a mesma `Idempotency-Key` | chegam dois pedidos ao mesmo tempo | só um é executado | I |
+| R19 | um diff no stage com um segredo | roda a revisão | mostra arquivo, linha e custo, e sai com código 1 | U |
+| R20 | nada no stage | roda a revisão | não chama o Gateway e sai com código 0 | U |
+| R21 | o Gateway recusa ou não responde | roda a revisão | explica em português, sem imprimir o diff, e sai com código 2 | U |
 
 ## 12. Evals
 
@@ -292,7 +295,7 @@ O mesmo conjunto serve para comparar modelos reais quando eles entrarem. Avaliar
 | Fastify | Hono, NestJS | É um serviço Node que fica sempre no ar, e o Fastify traz log e plugins maduros. O Hono brilha mais em edge, e o NestJS é estrutura demais para poucas rotas. |
 | Postgres | SQLite ou memória | Precisamos de trava de linha e RLS. Em troca, exige Docker. |
 | Prisma | Drizzle | O time já conhece. A trava e o `set_config` ficam em SQL puro. |
-| Monorepo com pnpm | vários repositórios | Um clone só e o contrato compartilhado. |
+| Monorepo com pnpm | vários repositórios | Um clone só, com as mesmas regras de tipos, lint e testes. |
 | Docker Compose | instalação manual | Um comando sobe tudo. |
 | Construir o Gateway | usar um pronto, como o LiteLLM | O desafio pede, e a governança é o diferencial do produto. Antes de vender, vale reavaliar a parte que fala com os provedores. |
 
