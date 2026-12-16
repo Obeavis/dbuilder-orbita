@@ -2,7 +2,7 @@
 
 Um Gateway único para modelos de IA, com governança por cliente, e dois assistentes construídos sobre ele: Office e Dev.
 
-**Situação atual:** a especificação está pronta e o projeto está configurado. O Gateway ainda só responde em `/health`.
+**Situação atual:** as regras de roteamento, custo, orçamento e mascaramento estão prontas e testadas. Elas ainda não estão ligadas à API, que só responde em `/health`.
 
 - [Especificação](docs/spec.md)
 
