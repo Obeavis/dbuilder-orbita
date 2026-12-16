@@ -190,13 +190,17 @@ Idempotency-Key: <string>     // optional
 | `GET /v1/audit?limit=50` | `admin` | os eventos do próprio cliente, dos mais novos para os mais antigos (até 200) |
 | `GET /health` | público | se o serviço está no ar |
 
+`GET /v1/budget` responde `{ currency, period, limit, spent, status }`, com `period` no formato `aaaa-mm`. `GET /v1/audit` responde `{ events: [...] }`, com os campos da seção 7.
+
+A `Idempotency-Key` aceita até 128 letras, números, ponto, dois-pontos, hífen e sublinhado.
+
 ### Moeda
 
 A aplicação aceita `BRL` e `USD`. A moeda acompanha a tabela de preços, vem em toda resposta com valores, e Office e CLI formatam o que receberem, com `Intl.NumberFormat("pt-BR", { style: "currency", currency })`. Os dados da v1 estão todos em real, e o Gateway não faz conversão de câmbio.
 
 ### Erros
 
-O formato é `{ "error": { "code": string, "message": string, "fields"?: Record<string, string> } }`.
+O formato é `{ "error": { "code": string, "message": string, "fields"?: Record<string, string>, "requestId"?: string } }`. O `requestId` aparece no 409 e aponta para o pedido original.
 
 | HTTP | `code` |
 |---|---|
@@ -206,7 +210,10 @@ O formato é `{ "error": { "code": string, "message": string, "fields"?: Record<
 | 404 | `NOT_FOUND` |
 | 409 | `DUPLICATE_REQUEST` |
 | 422 | `VALIDATION_FAILED` |
+| 500 | `INTERNAL_ERROR` |
 | 502 | `MODEL_UNAVAILABLE` |
+
+Um corpo que não dá para ler (JSON quebrado, grande demais ou de outro tipo) também responde 422.
 
 ## 9. Modelos simulados
 
