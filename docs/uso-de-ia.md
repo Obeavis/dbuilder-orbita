@@ -1,9 +1,8 @@
 # Uso de IA
 
-Usei o Claude Code no projeto todo: especificação, código, testes, documentação e git.
- As decisões de produto e de arquitetura foram minhas.
+Usei o Claude Code no projeto todo: especificação, código, testes, documentação e git. As decisões de produto e de arquitetura foram minhas.
 
-A especificação veio antes do código, cada etapa passou por um pull request com o CI verde, e um segundo modelo revisou as entregas mais sensíveis.
+A especificação veio antes do código, cada etapa passou por um pull request com o CI verde, e um segundo modelo revisou as entregas mais sensíveis. Também usei o Codex para revisar o código e os documentos e para refinar o roadmap.
 
 ## O que precisou ser corrigido
 
