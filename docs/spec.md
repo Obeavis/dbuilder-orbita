@@ -233,7 +233,7 @@ A saída é sempre a mesma para a mesma entrada e respeita o limite de tokens. O
 | Office (web) | Colar as notas de uma reunião e receber as ações, com responsável e prazo. | Toda área tem reunião, o resultado aparece na hora e as notas costumam ter dados pessoais, o que coloca o mascaramento à prova. |
 | Dev (linha de comando) | Revisar o `git diff --staged` antes do commit. | Acontece todo dia, entra no fluxo que a pessoa já usa e justifica o modelo mais capaz. |
 
-Os dois usam apenas a API do Gateway. O detalhe de cada fluxo é escrito antes do código dele: [Dev](fluxo-dev.md).
+Os dois usam apenas a API do Gateway. O detalhe de cada fluxo é escrito antes do código dele: [Office](fluxo-office.md) e [Dev](fluxo-dev.md).
 
 ## 11. Requisitos e como provamos
 
@@ -265,6 +265,11 @@ Os dois usam apenas a API do Gateway. O detalhe de cada fluxo é escrito antes d
 | R22 | uma correção proposta | a pessoa não responde "s" | o arquivo não muda | U |
 | R23 | um arquivo fora do stage ou com mudanças fora dele | o agente vai corrigir | o arquivo não é tocado | U |
 | R24 | problemas que o agente não resolve | roda `--fix` | para em no máximo três revisões e dez correções, e informa chamadas e custo total | U |
+| R25 | o Office no navegador | usa a tela | a chave de API não aparece na página nem nas respostas ao navegador | U |
+| R26 | um pedido recusado | o Office mostra o motivo | o texto digitado continua no campo | U |
+| R27 | uma falha no pedido | o Office mostra o motivo | só diz que nada foi cobrado em 402 e 502 | U |
+| R28 | uma tarefa com dado mascarado | o Office mostra a lista | o marcador não aparece e a tarefa diz que o dado foi protegido | U |
+| R29 | um prazo como "sexta", "hoje" ou "amanhã" | o Office mostra a lista | aparece a data calculada a partir de hoje; o que não der para calcular fica como escrito | U |
 
 ## 12. Evals
 
