@@ -48,5 +48,23 @@ services:
       timeout: 3s
       retries: 10
 
+  office:
+    depends_on:
+      gateway:
+        condition: service_healthy
+    build:
+      context: .
+      dockerfile: apps/office/Dockerfile
+    init: true
+    environment:
+      GATEWAY_URL: http://gateway:3333
+    ports:
+      - "127.0.0.1:${OFFICE_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/icon.png').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   db-data:

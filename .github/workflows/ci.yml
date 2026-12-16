@@ -34,6 +34,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        env:
+          # O e2e roda no outro job.
+          CYPRESS_INSTALL_BINARY: 0
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test:run
@@ -70,5 +73,8 @@ jobs:
           echo 'const password = "senha-de-exemplo";' > login.ts && git add login.ts
           status=0; node "$cli" || status=$?
           test "$status" -eq 1
+      - run: pnpm install --frozen-lockfile --filter @orbita/office...
+      - name: Testa o Office no navegador
+        run: pnpm --filter @orbita/office e2e --browser chrome
       - if: failure()
         run: docker compose logs

@@ -1,0 +1,35 @@
+{
+  "name": "@orbita/office",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "next typegen && tsc --noEmit && tsc -p cypress",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "e2e": "cypress run"
+  },
+  "dependencies": {
+    "lucide-react": "^1.92.0",
+    "motion": "^15.0.2",
+    "next": "~16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "cypress": "^16.5.1",
+    "jsdom": "^31.3.0",
+    "tailwindcss": "^4.3.5",
+    "vitest": "^5.1.2"
+  }
+}
