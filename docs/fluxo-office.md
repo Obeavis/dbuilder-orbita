@@ -30,7 +30,7 @@ flowchart TD
 ## Decisões
 
 - **"Entrar como" no lugar de login.** A lista traz os usuários de exemplo. No produto, o login vem do SSO do cliente.
-- **A chave de API fica no servidor do Next.** O navegador guarda só o id do usuário, em um cookie `httpOnly`.
+- **A chave de API fica no servidor do Next.** O navegador guarda só o id do usuário, em um cookie `httpOnly`. Isso protege a chave, mas não é autenticação: quem usa a tela pode escolher qualquer usuário de exemplo.
 - **As anotações não são devolvidas nem registradas.** O servidor responde apenas com as ações, já mascaradas pelo Gateway.
 - **Marca e visual da DB Server**, usados apenas nesta avaliação.
 
