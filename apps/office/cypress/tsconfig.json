@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["cypress"], "incremental": false, "isolatedModules": false },
+  "include": ["**/*.ts", "../cypress.config.ts"]
+}
