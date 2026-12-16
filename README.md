@@ -40,6 +40,8 @@ O `pnpm dev` usa a porta 3333. Se o container do Gateway estiver no ar, pare ant
 | `pnpm db:setup` | aplica as migrações e cria os dados de exemplo |
 | `pnpm test:integration` | testa no Postgres, em um banco separado (`orbita_test`) |
 
+O CI roda essas verificações em todo PR e na `main`, além de subir o projeto com o Docker Compose.
+
 ## Dados de exemplo
 
 | Chave de API | Usuário | Cliente e equipe | Papel |
