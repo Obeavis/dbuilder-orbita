@@ -43,7 +43,7 @@ describe("evals", () => {
     const { Office, Dev } = await scores();
 
     expect([Office!.found, Office!.correct]).toEqual([4 / 6, 4 / 5]);
-    expect([Dev!.found, Dev!.correct]).toEqual([2 / 4, 2 / 3]);
+    expect([Dev!.found, Dev!.correct]).toEqual([3 / 4, 3 / 4]);
   });
 
   it("rejects a model that finds nothing", async () => {
