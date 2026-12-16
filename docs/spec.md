@@ -219,7 +219,7 @@ Um corpo que não dá para ler (JSON quebrado, grande demais ou de outro tipo) t
 
 Os dois seguem a mesma interface: recebem a tarefa, o texto mascarado e o máximo de tokens, e devolvem o texto e a contagem de tokens. Um modelo novo entra implementando essa interface e sendo incluído na tabela de preços, sem mexer nas regras de orçamento ou auditoria.
 
-A saída é sempre a mesma para a mesma entrada e respeita o limite de tokens. Os testes conseguem forçar uma falha.
+A saída é sempre a mesma para a mesma entrada e respeita o limite de tokens. Quando o limite não comporta nem a resposta mínima, a saída vem vazia, como a de um modelo real cortado no limite, e Office e CLI tratam isso como falha. Os testes conseguem forçar uma falha.
 
 - `meeting_actions` procura frases como `<Nome> vai <ação> [até <prazo>]` e devolve `{ "actions": [{ "owner", "action", "due" }] }`.
 - `code_review` olha as linhas adicionadas no diff e devolve `{ "findings": [{ "file", "line", "severity", "message" }] }` para segredo no código (onde aparece `[SECRET]`), `console.log`, `any` e `TODO`.

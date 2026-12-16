@@ -69,4 +69,17 @@ describe("simulatedProvider", () => {
 
     expect(JSON.parse(result.text).actions).toHaveLength(1);
   });
+
+  it.each(["chat", "meeting_actions", "code_review", "code_fix"] as const)(
+    "never goes over the output limit on %s",
+    async (task) => {
+      const input = "Uso de any desliga a checagem de tipos.\nconst a: any = 1;";
+
+      for (const maxOutputTokens of [1, 4, 5]) {
+        const result = await simulatedProvider.generate({ ...request, input, task, maxOutputTokens });
+
+        expect(result.outputTokens).toBeLessThanOrEqual(maxOutputTokens);
+      }
+    },
+  );
 });
