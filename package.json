@@ -14,7 +14,8 @@
     "test:run": "pnpm -r test:run",
     "build": "pnpm -r build",
     "db:setup": "pnpm -r db:setup",
-    "test:integration": "pnpm -r test:integration"
+    "test:integration": "pnpm -r test:integration",
+    "evals": "pnpm -r evals"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
