@@ -261,16 +261,27 @@ Os dois usam apenas a API do Gateway. O detalhe de cada fluxo será escrito ante
 
 ## 12. Evals
 
-São poucos casos, guardados em arquivo e executados por um comando contra o Gateway.
+Os casos ficam em um arquivo e são executados por um comando contra o Gateway. São de dois tipos.
+
+**Obrigatórios:** todos precisam passar.
 
 | Grupo | Casos | O que verifica |
 |---|---|---|
 | Roteamento | 3 | o pedido foi para o modelo esperado |
-| Dados sensíveis | 5 | CPF com e sem pontuação, e-mail, texto misturado e segredo: o eco traz o marcador e não traz o original |
-| Office | 2 | o JSON é válido, com os responsáveis e prazos esperados |
-| Dev | 2 | o problema plantado no diff é apontado, e um diff limpo não gera nada |
+| Dados sensíveis | 5 | CPF com e sem pontuação, e-mail, texto misturado e segredo: o eco traz o marcador, não traz o original, e a contagem de tokens de entrada corresponde ao texto já mascarado |
 
-Como os modelos são simulados, estes evals **não medem a qualidade de um modelo de linguagem**. Eles protegem o roteamento, o mascaramento e o formato de saída de que os protótipos dependem. O mesmo conjunto serve para comparar modelos reais quando eles entrarem.
+A contagem de tokens é necessária porque o Gateway também mascara a saída: só olhar o eco não provaria o que o modelo recebeu. Ela vale para os modelos simulados. Com um modelo real, essa prova fica com os testes unitários.
+
+**Qualidade:** cada grupo recebe uma nota, que precisa alcançar um mínimo.
+
+| Grupo | Casos | Um item é considerado certo quando |
+|---|---|---|
+| Office | 5 | o responsável e o prazo batem, e a ação contém as palavras principais |
+| Dev | 5 | o arquivo e a linha batem |
+
+A nota tem duas medidas: **encontrados** (quanto do esperado foi achado) e **corretos** (quanto do que foi apontado era esperado). Parte dos casos é difícil de propósito, e o simulador erra neles. O mínimo atual é o que o simulador alcança, então qualquer piora falha.
+
+O mesmo conjunto serve para comparar modelos reais quando eles entrarem. Avaliar o texto livre, por exemplo com um modelo julgando as respostas, fica para essa etapa.
 
 ## 13. Stack e o que ficou pelo caminho
 
