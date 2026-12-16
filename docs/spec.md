@@ -16,7 +16,7 @@ A Órbita tem um único Gateway. Ele é a porta de entrada, aplica a governança
 | Autenticação | Uma chave de API por usuário, guardada só como hash. A chave pode ser revogada. |
 | Auditoria | Guarda quem, quando, qual modelo e quanto custou. O texto do pedido e da resposta não é gravado. |
 | Idioma | O que a pessoa lê está em português. Código, nomes e códigos de erro ficam em inglês. |
-| Dev na v1 | A revisão é feita em uma única chamada. Agentes ficam no roadmap. |
+| Dev na v1 | Revisão em uma chamada e um agente curto que propõe correções, com limite de rodadas e aprovação da pessoa a cada troca. |
 
 ## 2. Escopo
 
@@ -163,7 +163,7 @@ Idempotency-Key: <string>     // optional
 
 // request
 {
-  task: "chat" | "meeting_actions" | "code_review",
+  task: "chat" | "meeting_actions" | "code_review" | "code_fix",
   input: string,              // 1 to 50,000 characters
   maxOutputTokens?: number    // 1 to 2,000, default 500
 }
@@ -173,7 +173,7 @@ Idempotency-Key: <string>     // optional
   requestId: string,
   model: "orbita-small" | "orbita-large",
   routingReason: "default" | "long_input" | "code_review",
-  output: string,             // JSON text for meeting_actions and code_review
+  output: string,             // JSON text for meeting_actions, code_review and code_fix
   usage: { inputTokens: number, outputTokens: number },
   currency: "BRL" | "USD",
   cost: number,               // in currency units, e.g. 0.026
@@ -223,6 +223,7 @@ A saída é sempre a mesma para a mesma entrada e respeita o limite de tokens. O
 
 - `meeting_actions` procura frases como `<Nome> vai <ação> [até <prazo>]` e devolve `{ "actions": [{ "owner", "action", "due" }] }`.
 - `code_review` olha as linhas adicionadas no diff e devolve `{ "findings": [{ "file", "line", "severity", "message" }] }` para segredo no código (onde aparece `[SECRET]`), `console.log`, `any` e `TODO`.
+- `code_fix` recebe o problema na primeira linha e o trecho com defeito na segunda, e devolve `{ "replacement": string | null }`. Texto vazio apaga a linha e `null` significa que não sabe corrigir. Ele segue a regra geral de roteamento, então uma correção de uma linha vai para o modelo barato.
 - `chat` devolve a entrada que recebeu, cortada apenas pelo limite de tokens. É o que permite ver o que chegou ao modelo.
 
 ## 10. Protótipos
@@ -261,6 +262,9 @@ Os dois usam apenas a API do Gateway. O detalhe de cada fluxo é escrito antes d
 | R19 | um diff no stage com um segredo | roda a revisão | mostra arquivo, linha e custo, e sai com código 1 | U |
 | R20 | nada no stage | roda a revisão | não chama o Gateway e sai com código 0 | U |
 | R21 | o Gateway recusa ou não responde | roda a revisão | explica em português, sem imprimir o diff, e sai com código 2 | U |
+| R22 | uma correção proposta | a pessoa não responde "s" | o arquivo não muda | U |
+| R23 | um arquivo fora do stage ou com mudanças fora dele | o agente vai corrigir | o arquivo não é tocado | U |
+| R24 | problemas que o agente não resolve | roda `--fix` | para em no máximo três revisões e dez correções, e informa chamadas e custo total | U |
 
 ## 12. Evals
 
@@ -272,6 +276,7 @@ Os casos ficam em um arquivo e são executados por um comando contra o Gateway. 
 |---|---|---|
 | Roteamento | 3 | o pedido foi para o modelo esperado |
 | Dados sensíveis | 5 | CPF com e sem pontuação, e-mail, texto misturado e segredo: o eco traz o marcador, não traz o original, e a contagem de tokens de entrada corresponde ao texto já mascarado |
+| Correção | 3 | segredo vira variável de ambiente, `any` vira `unknown` e o que o agente não sabe corrigir volta sem proposta |
 
 A contagem de tokens é necessária porque o Gateway também mascara a saída: só olhar o eco não provaria o que o modelo recebeu. Ela vale para os modelos simulados. Com um modelo real, essa prova fica com os testes unitários.
 

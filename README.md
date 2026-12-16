@@ -43,7 +43,7 @@ O `pnpm dev` usa a porta 3333. Se o container do Gateway estiver no ar, pare ant
 
 O CI roda essas verificações em todo PR e na `main`, além de subir o projeto com o Docker Compose.
 
-Os evals têm casos obrigatórios (roteamento e dados sensíveis) e de qualidade (Office e Dev), que recebem uma nota. Alguns são difíceis de propósito, e o simulador erra neles.
+Os evals têm casos obrigatórios (roteamento, dados sensíveis e correção de código) e de qualidade (Office e Dev), que recebem uma nota. Alguns são difíceis de propósito, e o simulador erra neles.
 
 ## Órbita Dev
 
@@ -54,6 +54,8 @@ $env:ORBITA_API_KEY = "orbita-demo-ana"
 git add <arquivos>
 pnpm review
 ```
+
+Com `pnpm review --fix`, um agente propõe a correção de cada achado e só aplica depois de um "s".
 
 Para usar em outro repositório, gere o arquivo com `pnpm build` e rode `node <caminho>\apps\dev-cli\dist\orbita-review.js` dentro dele.
 

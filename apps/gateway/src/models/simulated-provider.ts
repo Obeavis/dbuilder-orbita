@@ -46,6 +46,18 @@ export function reviewDiff(diff: string): Finding[] {
   return findings;
 }
 
+// Cobre só os casos da demonstração. Para o resto, admite que não sabe.
+export function suggestFix(line: string): string | null {
+  if (/(["'`])\[SECRET\]\1/.test(line)) {
+    const name = /(\w+)["']?\s*[:=]\s*["'`]\[SECRET\]/.exec(line)?.[1] ?? "secret";
+    const variable = name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase();
+    return line.replace(/(["'`])\[SECRET\]\1/, `process.env.${variable}`);
+  }
+  if (/^\s*console\.log\(.*\);?\s*$/.test(line)) return "";
+  const typed = line.replace(/(:\s*|\bas\s+)any\b/g, "$1unknown");
+  return typed === line ? null : typed;
+}
+
 // Tira itens do fim até caber no limite, para o JSON continuar válido.
 function toJson<T>(key: string, items: T[], maxTokens: number): string {
   let kept = items.length;
@@ -64,7 +76,9 @@ export const simulatedProvider: ModelProvider = {
         ? toJson("actions", extractActions(input), maxOutputTokens)
         : task === "code_review"
           ? toJson("findings", reviewDiff(input), maxOutputTokens)
-          : input.slice(0, maxOutputTokens * 4);
+          : task === "code_fix"
+            ? JSON.stringify({ replacement: suggestFix(input.slice(input.indexOf("\n") + 1)) })
+            : input.slice(0, maxOutputTokens * 4);
 
     return { text, inputTokens: estimateTokens(input), outputTokens: estimateTokens(text) };
   },
