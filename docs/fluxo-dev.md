@@ -42,8 +42,32 @@ node /caminho/para/orbita-review.js
 [ $? -ne 1 ]
 ```
 
+## Agente: `orbita review --fix`
+
+```mermaid
+flowchart TD
+  A[Revisa o stage] --> B{Há achados?}
+  B -- não --> F[Termina e informa chamadas e custo]
+  B -- sim --> C[Pede uma correção ao Gateway para cada achado]
+  C --> D{A pessoa aprova?}
+  D -- sim --> E[Aplica e coloca o arquivo no stage]
+  D -- não --> C
+  E --> G{Já foram três revisões?}
+  G -- não --> A
+  G -- sim --> F
+```
+
+O que limita o agente:
+
+- Só muda uma linha por vez, e só depois de um "s". A resposta padrão é não.
+- Só toca em arquivos que estão no stage e sem mudanças fora dele, para nunca misturar o trabalho em andamento da pessoa.
+- Recusa uma correção que tenha marcador de dado mascarado (como `[EMAIL]`) ou mais de uma linha.
+- Faz no máximo três revisões. Cada chamada passa por orçamento e auditoria no Gateway.
+
+Com o modelo simulado, ele só sabe corrigir senha fixa, `console.log` e `any`. O que a v1 demonstra é o controle em volta do agente, não a inteligência dele.
+
 ## Limites da v1
 
-- Uma chamada por revisão, sem loop de agente.
+- Sem `--fix`, uma chamada por revisão. O agente não lê outros arquivos nem roda testes.
 - Um diff com mais de 50.000 caracteres é recusado: faça commits menores.
 - O modelo é simulado e reconhece poucos tipos de problema.
