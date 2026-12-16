@@ -53,5 +53,22 @@ jobs:
           -H 'Authorization: Bearer orbita-demo-ana'
           -H 'Content-Type: application/json'
           -d '{"task":"chat","input":"ci"}'
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @orbita/dev-cli...
+      - run: pnpm --filter @orbita/dev-cli build
+      # A CLI precisa barrar um segredo colocado no stage de um repositório qualquer.
+      - name: Revisa um diff com segredo
+        env:
+          ORBITA_API_KEY: orbita-demo-ana
+        run: |
+          cli="$PWD/apps/dev-cli/dist/orbita-review.js"
+          cd "$(mktemp -d)" && git init -q
+          echo 'const password = "senha-de-exemplo";' > login.ts && git add login.ts
+          status=0; node "$cli" || status=$?
+          test "$status" -eq 1
       - if: failure()
         run: docker compose logs

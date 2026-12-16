@@ -15,7 +15,8 @@
     "build": "pnpm -r build",
     "db:setup": "pnpm -r db:setup",
     "test:integration": "pnpm -r test:integration",
-    "evals": "pnpm -r evals"
+    "evals": "pnpm -r evals",
+    "review": "pnpm --filter @orbita/dev-cli review"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
