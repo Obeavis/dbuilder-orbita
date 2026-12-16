@@ -71,7 +71,7 @@ function toJson<T>(key: string, items: T[], maxTokens: number): string {
 
 export const simulatedProvider: ModelProvider = {
   async generate({ task, input, maxOutputTokens }) {
-    const text =
+    const full =
       task === "meeting_actions"
         ? toJson("actions", extractActions(input), maxOutputTokens)
         : task === "code_review"
@@ -79,6 +79,8 @@ export const simulatedProvider: ModelProvider = {
           : task === "code_fix"
             ? JSON.stringify({ replacement: suggestFix(input.slice(input.indexOf("\n") + 1)) })
             : input.slice(0, maxOutputTokens * 4);
+    // Se nem a resposta mínima couber, não há saída: o custo não pode passar do reservado.
+    const text = estimateTokens(full) <= maxOutputTokens ? full : "";
 
     return { text, inputTokens: estimateTokens(input), outputTokens: estimateTokens(text) };
   },
