@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { extractActions, reviewDiff, simulatedProvider } from "@/models/simulated-provider";
+import { extractActions, reviewDiff, simulatedProvider, suggestFix } from "@/models/simulated-provider";
 
 const diff = [
   "diff --git a/src/pay.ts b/src/pay.ts",
@@ -35,6 +35,22 @@ describe("reviewDiff", () => {
 
   it("has nothing to say about a clean diff", () => {
     expect(reviewDiff("+++ b/a.ts\n@@ -1 +1 @@\n+const total = 1;")).toEqual([]);
+  });
+});
+
+describe("suggestFix", () => {
+  it.each([
+    ['  const password = "[SECRET]";', "  const password = process.env.PASSWORD;"],
+    ["  apiKey: '[SECRET]',", "  apiKey: process.env.API_KEY,"],
+    ["  console.log(user);", ""],
+    ["const data = response as any;", "const data = response as unknown;"],
+  ])("fixes %s", (line, expected) => {
+    expect(suggestFix(line)).toBe(expected);
+  });
+
+  it("admits when it does not know the fix", () => {
+    expect(suggestFix("// TODO: validar")).toBeNull();
+    expect(suggestFix("if (a) console.log(a);")).toBeNull();
   });
 });
 

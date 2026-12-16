@@ -1,6 +1,6 @@
 import type { ModelId } from "@/domain/pricing";
 
-export type Task = "chat" | "meeting_actions" | "code_review";
+export type Task = "chat" | "meeting_actions" | "code_review" | "code_fix";
 export type RoutingReason = "default" | "long_input" | "code_review";
 
 export const LONG_INPUT_TOKENS = 1000;

@@ -5,8 +5,8 @@ const AUDIT_LIMIT = "Informe um número inteiro de 1 a 200.";
 
 export const completionBody = z.object(
   {
-    task: z.enum(["chat", "meeting_actions", "code_review"], {
-      error: "Use chat, meeting_actions ou code_review.",
+    task: z.enum(["chat", "meeting_actions", "code_review", "code_fix"], {
+      error: "Use chat, meeting_actions, code_review ou code_fix.",
     }),
     input: z
       .string({ error: "Envie o texto do pedido." })

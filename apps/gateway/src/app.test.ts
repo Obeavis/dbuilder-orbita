@@ -70,7 +70,7 @@ describe("gateway API", () => {
     expect(badHeader.json().error.fields).toHaveProperty("idempotency-key");
     expect(badBody.statusCode).toBe(422);
     expect(badBody.json().error.fields).toEqual({
-      task: "Use chat, meeting_actions ou code_review.",
+      task: "Use chat, meeting_actions, code_review ou code_fix.",
       input: "Envie o texto do pedido.",
       maxOutputTokens: "Informe um número inteiro de 1 a 2000.",
     });
