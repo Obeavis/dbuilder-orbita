@@ -2,7 +2,7 @@
 
 Um Gateway único para modelos de IA, com governança por cliente, e dois assistentes construídos sobre ele: Office e Dev.
 
-**Situação atual:** as regras de roteamento, custo, orçamento e mascaramento estão prontas e testadas. O Gateway funciona de ponta a ponta (autenticação, roteamento, orçamento, mascaramento e auditoria) com dois modelos simulados. Os evals cobrem roteamento, dados sensíveis e o formato de saída. O protótipo do Dev revisa o que está no stage antes do commit. Falta o do Office.
+**Situação atual:** as regras de roteamento, custo, orçamento e mascaramento estão prontas e testadas. O Gateway funciona de ponta a ponta (autenticação, roteamento, orçamento, mascaramento e auditoria) com dois modelos simulados. Os evals cobrem roteamento, dados sensíveis e o formato de saída. O protótipo do Dev revisa o que está no stage antes do commit. O do Office transforma anotações de reunião em uma lista de ações.
 
 - [Especificação](docs/spec.md)
 
@@ -12,8 +12,22 @@ Um Gateway único para modelos de IA, com governança por cliente, e dois assist
 
 ```powershell
 docker compose up -d --build
-curl.exe http://localhost:3333/health
 ```
+
+Depois abra o Office em http://localhost:3000. O Gateway responde em http://localhost:3333.
+
+### Se uma porta já estiver em uso
+
+As portas padrão são 3000 (Office), 3333 (Gateway) e 5432 (Postgres). Para trocar, defina as variáveis antes de subir, só com as que precisar:
+
+```powershell
+$env:OFFICE_PORT = "3100"
+$env:GATEWAY_PORT = "3433"
+$env:POSTGRES_PORT = "5533"
+docker compose up -d --build
+```
+
+Se trocar a porta do Gateway, a CLI precisa do novo endereço: `$env:ORBITA_URL = "http://127.0.0.1:3433"` (nos evals, `GATEWAY_URL`).
 
 Para desligar: `docker compose down`. Para recomeçar com o banco zerado: `docker compose down -v`.
 
@@ -29,7 +43,7 @@ pnpm db:setup
 pnpm dev
 ```
 
-O `pnpm dev` usa a porta 3333. Se o container do Gateway estiver no ar, pare antes com `docker compose stop gateway`.
+O `pnpm dev` usa as portas 3000 e 3333. Se os containers do Office e do Gateway estiverem no ar, pare antes com `docker compose stop office gateway`.
 
 | Comando | O que faz |
 |---|---|
@@ -40,10 +54,17 @@ O `pnpm dev` usa a porta 3333. Se o container do Gateway estiver no ar, pare ant
 | `pnpm evals` | roda os casos de avaliação contra o Gateway no ar |
 | `pnpm db:setup` | aplica as migrações e cria os dados de exemplo |
 | `pnpm test:integration` | testa no Postgres, em um banco separado (`orbita_test`) |
+| `pnpm --filter @orbita/office e2e` | testa o Office num navegador (Cypress), com os containers no ar |
 
-O CI roda essas verificações em todo PR e na `main`, além de subir o projeto com o Docker Compose.
+O CI roda essas verificações em todo PR e na `main`, além de subir o projeto com o Docker Compose e rodar o teste do Office no navegador. Se o Office estiver em outra porta, defina `CYPRESS_BASE_URL`.
 
 Os evals têm casos obrigatórios (roteamento, dados sensíveis e correção de código) e de qualidade (Office e Dev), que recebem uma nota. Alguns são difíceis de propósito, e o simulador erra neles.
+
+## Órbita Office
+
+Cole as anotações de uma reunião e receba as ações, com responsável e prazo ([o fluxo](docs/fluxo-office.md)). Em "Entrar como", a Carla mostra o aviso e o bloqueio de orçamento, e o Diego é de outro cliente.
+
+A marca e o visual da DB Server foram usados apenas nesta avaliação.
 
 ## Órbita Dev
 
