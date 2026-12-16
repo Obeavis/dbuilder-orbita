@@ -126,7 +126,7 @@ Antes de estimar, rotear ou chamar o modelo, o Gateway substitui:
 |---|---|---|
 | CPF | `[CPF]` | 11 dígitos, com ou sem pontuação |
 | E-mail | `[EMAIL]` | formato de endereço de e-mail |
-| Segredo | `[SECRET]` | chaves privadas, tokens de formato conhecido (AWS, GitHub, `sk-`, JWT) e valores atribuídos a `password`, `passwd`, `pwd`, `passphrase`, `secret`, `token` ou `apiKey` |
+| Segredo | `[SECRET]` | chaves privadas, tokens de formato conhecido (AWS, GitHub, `sk-`, JWT) e valores atribuídos a `password`, `passwd`, `pwd`, `passphrase`, `credential`, `secret`, `token` ou `apiKey` (menos os valores da opção `credentials` do `fetch`) |
 
 Não conferimos o dígito verificador do CPF. Mascarar um número que não era CPF custa menos do que deixar vazar um CPF digitado errado.
 
